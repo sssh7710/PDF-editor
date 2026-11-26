@@ -1,0 +1,204 @@
+﻿<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>페이지컷 — PDF 추출 · 이어붙이기</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="bg-mesh" aria-hidden="true"></div>
+    <div class="bg-grain" aria-hidden="true"></div>
+
+    <main class="shell">
+      <header class="brand">
+        <p class="brand__mark">페이지컷</p>
+        <h1 class="brand__title">자르고, 이어붙여 새 PDF로</h1>
+        <p class="brand__sub">
+          필요한 페이지만 추출하거나, PDF를 원하는 개수만큼 올린 순서대로 하나로 합칠 수 있어요.
+          저장할 때 원하는 폴더와 파일 이름을 고를 수 있습니다.
+        </p>
+      </header>
+
+      <div class="mode-tabs" role="tablist" aria-label="기능 선택">
+        <button
+          id="tabExtract"
+          class="mode-tab is-active"
+          type="button"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panelExtract"
+        >
+          페이지 추출
+        </button>
+        <button
+          id="tabMerge"
+          class="mode-tab"
+          type="button"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panelMerge"
+        >
+          이어붙이기
+        </button>
+      </div>
+
+      <section
+        id="panelExtract"
+        class="panel"
+        role="tabpanel"
+        aria-labelledby="tabExtract"
+      >
+        <section
+          id="dropZone"
+          class="drop"
+          aria-label="PDF 업로드"
+          tabindex="0"
+        >
+          <input
+            id="pdfInput"
+            class="drop__input"
+            type="file"
+            accept="application/pdf,.pdf"
+          />
+          <div class="drop__icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <path
+                d="M14 8h14l10 10v22a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2Z"
+                stroke="currentColor"
+                stroke-width="2.2"
+              />
+              <path d="M28 8v10h10" stroke="currentColor" stroke-width="2.2" />
+              <path
+                d="M18 28h12M18 34h8"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </div>
+          <p class="drop__title">PDF를 여기에 놓거나 클릭해서 선택</p>
+          <p class="drop__hint">.pdf 파일만 지원 · 최대 약 50MB 권장</p>
+        </section>
+
+        <section id="workspace" class="workspace is-hidden" aria-label="페이지 선택">
+          <div class="filebar">
+            <div class="filebar__meta">
+              <p id="fileName" class="filebar__name"></p>
+              <p id="fileInfo" class="filebar__info"></p>
+            </div>
+            <button id="resetBtn" class="btn btn--ghost" type="button">
+              다른 파일
+            </button>
+          </div>
+
+          <div class="select-tools">
+            <label class="range-field" for="rangeInput">
+              <span class="range-field__label">페이지 범위</span>
+              <input
+                id="rangeInput"
+                class="range-field__input"
+                type="text"
+                placeholder="예: 1-3, 5, 8-10"
+                autocomplete="off"
+                spellcheck="false"
+              />
+            </label>
+            <div class="select-tools__actions">
+              <button id="applyRangeBtn" class="btn btn--secondary" type="button">
+                범위 적용
+              </button>
+              <button id="selectAllBtn" class="btn btn--ghost" type="button">
+                전체
+              </button>
+              <button id="clearBtn" class="btn btn--ghost" type="button">
+                해제
+              </button>
+            </div>
+          </div>
+
+          <div id="pageGrid" class="page-grid" role="list"></div>
+
+          <footer class="extract-bar">
+            <p id="selectionSummary" class="extract-bar__summary">선택된 페이지 없음</p>
+            <button id="extractBtn" class="btn btn--primary" type="button" disabled>
+              위치에 저장
+            </button>
+          </footer>
+        </section>
+      </section>
+
+      <section
+        id="panelMerge"
+        class="panel is-hidden"
+        role="tabpanel"
+        aria-labelledby="tabMerge"
+        hidden
+      >
+        <p class="merge-lead">
+          PDF를 여러 개 추가할 수 있어요. 목록 순서대로 이어붙이며, 위·아래로 순서를 바꿀 수 있습니다.
+        </p>
+
+        <section
+          id="mergeDropZone"
+          class="drop drop--compact"
+          aria-label="이어붙일 PDF 추가"
+          tabindex="0"
+        >
+          <input
+            id="mergeInput"
+            class="drop__input"
+            type="file"
+            accept="application/pdf,.pdf"
+            multiple
+          />
+          <div class="drop__icon drop__icon--sm" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <path
+                d="M14 8h14l10 10v22a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2Z"
+                stroke="currentColor"
+                stroke-width="2.2"
+              />
+              <path d="M28 8v10h10" stroke="currentColor" stroke-width="2.2" />
+              <path
+                d="M18 28h12M18 34h8"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </div>
+          <p class="drop__title">PDF를 추가 · 여러 개 한 번에 선택 가능</p>
+          <p class="drop__hint">드래그앤드롭 또는 클릭 · 올린 순서대로 목록에 쌓입니다</p>
+        </section>
+
+        <div id="mergeList" class="merge-list" aria-live="polite"></div>
+
+        <footer class="extract-bar merge-actions">
+          <p id="mergeSummary" class="extract-bar__summary">
+            PDF를 2개 이상 추가해 주세요
+          </p>
+          <div class="merge-actions__btns">
+            <button id="mergeResetBtn" class="btn btn--ghost" type="button">
+              초기화
+            </button>
+            <button id="mergeBtn" class="btn btn--primary" type="button" disabled>
+              이어붙여 저장
+            </button>
+          </div>
+        </footer>
+      </section>
+
+      <p id="statusMsg" class="status" role="status" aria-live="polite"></p>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
